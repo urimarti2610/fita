@@ -13,10 +13,10 @@
     "@fita/core": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "@types/office-js": "1.0.617",
+    "@types/node": "^26.6.11",
+    "@types/office-js": "1.0.618",
     "esbuild": "0.28.2",
     "happy-dom": "21.0.4",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   }
 }
