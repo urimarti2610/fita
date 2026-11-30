@@ -17,11 +17,11 @@
     "ios": "vite build --mode native && cap sync ios && cap open ios"
   },
   "dependencies": {
-    "@capacitor/android": "8.6.2",
+    "@capacitor/android": "8.6.3",
     "@capacitor/app": "8.1.2",
-    "@capacitor/core": "8.6.2",
+    "@capacitor/core": "8.6.3",
     "@capacitor/filesystem": "8.1.5",
-    "@capacitor/ios": "8.6.2",
+    "@capacitor/ios": "8.6.3",
     "@fita/core": "workspace:*"
   },
   "devDependencies": {
