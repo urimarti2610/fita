@@ -90,12 +90,23 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # Reuse downloaded Gradle dependencies so most runs don't hit Maven Central.
+          cache: gradle
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @fita/mobile exec cap telemetry off
       - run: pnpm --filter @fita/mobile sync
       - name: Debug APK
         working-directory: apps/mobile/android
-        run: ./gradlew assembleDebug --no-daemon
+        # Maven Central sometimes answers 429 (rate limit) on shared runners;
+        # retry a couple of times with a pause before failing the job.
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew assembleDebug --no-daemon && exit 0
+            [ "$attempt" -eq 3 ] && break
+            echo "::warning::Gradle build failed (attempt $attempt), retrying in $((attempt * 30))s"
+            sleep $((attempt * 30))
+          done
+          exit 1
       - uses: actions/upload-artifact@v7
         with:
           name: fita-android-debug
