@@ -27,6 +27,8 @@ pnpm --filter @fita/mobile build      # web build (PWA) in dist/
 pnpm --filter @fita/mobile e2e        # Playwright smoke test against the build
 ```
 
+The native shells (`sync`, `android`, `ios`) need **Node 24 or newer**: the Capacitor 9 CLI refuses older versions. The rest of the monorepo works with Node 22.
+
 The native shells load a build made with `--mode native` (`pnpm --filter @fita/mobile build:native`). The only difference: Android's Capacitor bridge is injected as an inline script, so the native CSP allows inline scripts.
 
 The Capacitor CLI asks once whether to share anonymous usage data. Answer no, or run `pnpm --filter @fita/mobile exec cap telemetry off` first (CI does).
