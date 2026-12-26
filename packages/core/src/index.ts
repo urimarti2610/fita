@@ -27,6 +27,7 @@ export {
 } from "./emphasize.js";
 export {
   createMarkupEmphasizer,
+  decodeEntities,
   type MarkupConfig,
   REST_CLASS,
   staticEmphasisCSS,

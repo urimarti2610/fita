@@ -1,4 +1,4 @@
-import { createEmphasizer, type EmphasisOptions } from "@fita/core";
+import { createEmphasizer, decodeEntities, type EmphasisOptions } from "@fita/core";
 import { marked } from "marked";
 import { type Chapter, xml } from "./epub.js";
 
@@ -19,6 +19,11 @@ const VOID = /<(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)\
 export function markdownToXhtml(markdown: string): string {
   const html = marked.parse(markdown, { async: false, gfm: true }) as string;
   return html.replace(VOID, "<$1$2/>");
+}
+
+/** Text between tags, entities still encoded. Collects text, so no raw "<" can be left over. */
+function textOutsideTags(html: string): string {
+  return Array.from(html.matchAll(/<[^>]*>|([^<]+)/g), (m) => m[1] ?? "").join("");
 }
 
 /** Splits a long XHTML body into chapters: at h1/h2 when present, else by size. */
@@ -43,11 +48,7 @@ export function splitChapters(
     const heading = block.match(/^<h[12][^>]*>([\s\S]*?)<\/h[12]>/);
     if ((heading && current.length) || length > size) flush();
     if (heading && !current.length) {
-      title =
-        heading[1]
-          ?.replace(/<[^>]+>/g, "")
-          .replace(/&amp;/g, "&")
-          .trim() || null;
+      title = decodeEntities(textOutsideTags(heading[1] ?? "")).trim() || null;
     }
     current.push(block);
     length += block.length;

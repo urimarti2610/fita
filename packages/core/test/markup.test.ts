@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createMarkupEmphasizer, type MarkupConfig, staticEmphasisCSS } from "../src/index.js";
+import {
+  createMarkupEmphasizer,
+  decodeEntities,
+  type MarkupConfig,
+  staticEmphasisCSS,
+} from "../src/index.js";
 import { CLASSIC } from "./helpers.js";
 
 const E = (s: string) => `<span class="fita-e">${s}</span>`;
@@ -105,6 +110,13 @@ describe("createMarkupEmphasizer", () => {
 
   it("leaves whitespace-only text alone", () => {
     expect(run("<ul>\n  <li>a</li>\n</ul>")).toBe(`<ul>\n  <li>${E("a")}</li>\n</ul>`);
+  });
+});
+
+describe("decodeEntities", () => {
+  it("decodes once and keeps unknown entities as written", () => {
+    expect(decodeEntities("L&#39;&agrave;via &#xe9;s &quot;x&quot;")).toBe('L\'àvia és "x"');
+    expect(decodeEntities("&amp;lt; &foo; &#0;")).toBe("&lt; &foo; &#0;");
   });
 });
 
