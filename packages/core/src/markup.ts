@@ -118,12 +118,20 @@ Object.assign(NAMED, { szlig: "ß", aelig: "æ", AElig: "Æ", oslash: "ø", Osla
 const OPAQUE = "￼";
 const ENTITY = /&(?:#(\d+)|#[xX]([0-9a-fA-F]+)|([A-Za-z][A-Za-z0-9]*));/g;
 
-function decode(text: string, opaque: string[]): string {
+/**
+ * Decodes numeric and common named entities in a single pass, so `&amp;lt;` gives `&lt;`.
+ * Entities it does not know go through `unknown`, which keeps them as written by default.
+ */
+export function decodeEntities(text: string, unknown = (raw: string) => raw): string {
   return text.replace(ENTITY, (raw, dec?: string, hex?: string, name?: string) => {
     const code = dec ? Number.parseInt(dec, 10) : hex ? Number.parseInt(hex, 16) : -1;
     if (code > 0 && code <= 0x10ffff) return String.fromCodePoint(code);
-    const named = name ? NAMED[name] : undefined;
-    if (named) return named;
+    return (name ? NAMED[name] : undefined) ?? unknown(raw);
+  });
+}
+
+function decode(text: string, opaque: string[]): string {
+  return decodeEntities(text, (raw) => {
     opaque.push(raw);
     return OPAQUE;
   });

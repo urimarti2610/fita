@@ -2,7 +2,12 @@ import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { type ConvertRequest, convert, detectFormat, OUTPUTS } from "../src/convert/convert.js";
 import { ConvertError } from "../src/convert/epub.js";
-import { emphasizeMarkdown, splitChapters, textToXhtml } from "../src/convert/text.js";
+import {
+  emphasizeMarkdown,
+  markdownToXhtml,
+  splitChapters,
+  textToXhtml,
+} from "../src/convert/text.js";
 import { makeEpub } from "./fixtures.js";
 
 const request = (file: Blob, name: string, output: ConvertRequest["output"]): ConvertRequest => ({
@@ -179,6 +184,18 @@ describe("text and Markdown", () => {
     const { blob, name } = await convert(request(new Blob(["Hola"]), "a.md", "md"), () => {});
     expect(name).toBe("a.fita.md");
     expect(await blob.text()).toBe("<b>Ho</b>la");
+  });
+
+  it("decodes entities in chapter titles, and escapes them once in the EPUB", async () => {
+    const markdown = '# L\'àvia i "el riu"\n\nHola.\n\n# A & B <b>&lt;i&gt;</b>\n\nAdéu.';
+    const titles = splitChapters(markdownToXhtml(markdown), String).map((c) => c.title);
+    expect(titles).toEqual(['L\'àvia i "el riu"', "A & B <i>"]);
+
+    const { blob } = await convert(request(new Blob([markdown]), "a.md", "epub"), () => {});
+    const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+    const nav = await zip.file("OEBPS/nav.xhtml")?.async("string");
+    expect(nav).toContain(">L'àvia i &quot;el riu&quot;</a>");
+    expect(nav).toContain(">A &amp; B &lt;i&gt;</a>");
   });
 
   it("splits long text by size and escapes it", () => {

@@ -1,4 +1,4 @@
-import { createEmphasizer, type EmphasisOptions } from "@fita/core";
+import { createEmphasizer, decodeEntities, type EmphasisOptions } from "@fita/core";
 import { marked } from "marked";
 import { type Chapter, xml } from "./epub.js";
 
@@ -43,11 +43,7 @@ export function splitChapters(
     const heading = block.match(/^<h[12][^>]*>([\s\S]*?)<\/h[12]>/);
     if ((heading && current.length) || length > size) flush();
     if (heading && !current.length) {
-      title =
-        heading[1]
-          ?.replace(/<[^>]+>/g, "")
-          .replace(/&amp;/g, "&")
-          .trim() || null;
+      title = decodeEntities((heading[1] ?? "").replace(/<[^>]+>/g, "")).trim() || null;
     }
     current.push(block);
     length += block.length;
