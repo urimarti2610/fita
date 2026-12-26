@@ -21,6 +21,11 @@ export function markdownToXhtml(markdown: string): string {
   return html.replace(VOID, "<$1$2/>");
 }
 
+/** Text between tags, entities still encoded. Collects text, so no raw "<" can be left over. */
+function textOutsideTags(html: string): string {
+  return Array.from(html.matchAll(/<[^>]*>|([^<]+)/g), (m) => m[1] ?? "").join("");
+}
+
 /** Splits a long XHTML body into chapters: at h1/h2 when present, else by size. */
 export function splitChapters(
   body: string,
@@ -43,7 +48,7 @@ export function splitChapters(
     const heading = block.match(/^<h[12][^>]*>([\s\S]*?)<\/h[12]>/);
     if ((heading && current.length) || length > size) flush();
     if (heading && !current.length) {
-      title = decodeEntities((heading[1] ?? "").replace(/<[^>]+>/g, "")).trim() || null;
+      title = decodeEntities(textOutsideTags(heading[1] ?? "")).trim() || null;
     }
     current.push(block);
     length += block.length;

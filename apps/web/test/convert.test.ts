@@ -191,6 +191,8 @@ describe("text and Markdown", () => {
     const titles = splitChapters(markdownToXhtml(markdown), String).map((c) => c.title);
     expect(titles).toEqual(['L\'àvia i "el riu"', "A & B <i>"]);
 
+    expect(splitChapters("<h1>x <scr<script>ipt</h1>", String)[0]?.title).toBe("x ipt");
+
     const { blob } = await convert(request(new Blob([markdown]), "a.md", "epub"), () => {});
     const zip = await JSZip.loadAsync(await blob.arrayBuffer());
     const nav = await zip.file("OEBPS/nav.xhtml")?.async("string");
